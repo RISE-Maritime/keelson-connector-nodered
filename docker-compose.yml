@@ -1,26 +1,37 @@
 version: '3.8'
 
 services:
-  zenoh-bridge-websocket:
+  # Zenoh router with Remote API plugin for WebSocket connectivity
+  zenoh-router:
     image: eclipse/zenoh:1.6.2
-    container_name: zenoh-bridge-websocket
+    container_name: zenoh-router
     environment:
       - RUST_LOG=info
     command: >
-      --cfg='mode:"peer"'  --cfg='plugins/remote_api/websocket_port:10000'
+      --cfg='mode:"peer"'
+      --cfg='plugins/remote_api/websocket_port:10000'
     volumes:
       - ./zenoh_plugins:/root/.zenoh
     restart: unless-stopped
     network_mode: host
 
-  # Node-RED with Keelson envelope support
+  # Node-RED with Zenoh connectivity and Keelson envelope/payload support
   node-red:
     build: .
     container_name: node-red
     environment:
       - TZ=Europe/Stockholm
+      # Required for Zenoh WebAssembly modules
       - NODE_OPTIONS=--experimental-wasm-modules --no-warnings
+    volumes:
+      # Persist Node-RED data (flows, credentials, settings)
+      - node-red-data:/data
+      # Mount example flows (optional)
+      - ./flows:/data/examples:ro
     depends_on:
-      - zenoh-bridge-websocket
+      - zenoh-router
     restart: unless-stopped
     network_mode: host
+
+volumes:
+  node-red-data:
