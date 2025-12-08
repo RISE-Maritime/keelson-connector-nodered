@@ -1,0 +1,232 @@
+[
+    {
+        "id": "keelson-example-flow",
+        "type": "tab",
+        "label": "Keelson Example",
+        "disabled": false,
+        "info": "Example flow demonstrating Keelson integration with Node-RED via Zenoh.\n\n## Receiving Keelson Messages\nThe top flow subscribes to Keelson messages, unwraps the envelope, and decodes the protobuf payload.\n\n## Sending Keelson Messages\nThe bottom flow creates a location_fix payload, encodes it to protobuf, wraps it in a Keelson envelope, and publishes it via Zenoh."
+    },
+    {
+        "id": "zenoh-config",
+        "type": "zenoh-config",
+        "name": "Local Zenoh Router",
+        "locator": "ws://localhost:10000",
+        "z": "keelson-example-flow"
+    },
+    {
+        "id": "comment-receive",
+        "type": "comment",
+        "z": "keelson-example-flow",
+        "name": "Receive Keelson Messages",
+        "info": "Subscribe to all Keelson messages, uncover the envelope, decode the payload",
+        "x": 160,
+        "y": 60
+    },
+    {
+        "id": "zenoh-subscribe",
+        "type": "zenoh-subscribe",
+        "z": "keelson-example-flow",
+        "name": "Subscribe to Keelson",
+        "config": "zenoh-config",
+        "keyexpr": "keelson/v0/**",
+        "x": 150,
+        "y": 120,
+        "wires": [
+            [
+                "keelson-uncover"
+            ]
+        ]
+    },
+    {
+        "id": "keelson-uncover",
+        "type": "keelson-uncover",
+        "z": "keelson-example-flow",
+        "name": "Uncover Envelope",
+        "x": 370,
+        "y": 120,
+        "wires": [
+            [
+                "keelson-decode"
+            ]
+        ]
+    },
+    {
+        "id": "keelson-decode",
+        "type": "keelson-decode-payload",
+        "z": "keelson-example-flow",
+        "name": "Decode Payload",
+        "x": 570,
+        "y": 120,
+        "wires": [
+            [
+                "debug-received"
+            ]
+        ]
+    },
+    {
+        "id": "debug-received",
+        "type": "debug",
+        "z": "keelson-example-flow",
+        "name": "Received Message",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 770,
+        "y": 120
+    },
+    {
+        "id": "comment-send",
+        "type": "comment",
+        "z": "keelson-example-flow",
+        "name": "Send Keelson Messages",
+        "info": "Create a location_fix payload, encode to protobuf, wrap in envelope, and publish",
+        "x": 160,
+        "y": 200
+    },
+    {
+        "id": "inject-location",
+        "type": "inject",
+        "z": "keelson-example-flow",
+        "name": "Sample Location",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "keelson/v0/realm/my_vessel/pubsub/location_fix/gps",
+        "payload": "{\"latitude\":57.7089,\"longitude\":11.9746,\"altitude\":10.5}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 260,
+        "wires": [
+            [
+                "keelson-encode"
+            ]
+        ]
+    },
+    {
+        "id": "keelson-encode",
+        "type": "keelson-encode-payload",
+        "z": "keelson-example-flow",
+        "name": "Encode Payload",
+        "x": 360,
+        "y": 260,
+        "wires": [
+            [
+                "keelson-enclose"
+            ]
+        ]
+    },
+    {
+        "id": "keelson-enclose",
+        "type": "keelson-enclose",
+        "z": "keelson-example-flow",
+        "name": "Wrap in Envelope",
+        "x": 570,
+        "y": 260,
+        "wires": [
+            [
+                "zenoh-put"
+            ]
+        ]
+    },
+    {
+        "id": "zenoh-put",
+        "type": "zenoh-put",
+        "z": "keelson-example-flow",
+        "name": "Publish to Zenoh",
+        "config": "zenoh-config",
+        "keyexpr": "",
+        "x": 770,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "comment-heading",
+        "type": "comment",
+        "z": "keelson-example-flow",
+        "name": "Alternative: Send Heading",
+        "info": "Example with heading_true_north_deg subject",
+        "x": 170,
+        "y": 340
+    },
+    {
+        "id": "inject-heading",
+        "type": "inject",
+        "z": "keelson-example-flow",
+        "name": "Sample Heading",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "keelson/v0/realm/my_vessel/pubsub/heading_true_north_deg/compass",
+        "payload": "{\"heading\":245.5}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 400,
+        "wires": [
+            [
+                "keelson-encode-heading"
+            ]
+        ]
+    },
+    {
+        "id": "keelson-encode-heading",
+        "type": "keelson-encode-payload",
+        "z": "keelson-example-flow",
+        "name": "Encode Heading",
+        "x": 360,
+        "y": 400,
+        "wires": [
+            [
+                "keelson-enclose-heading"
+            ]
+        ]
+    },
+    {
+        "id": "keelson-enclose-heading",
+        "type": "keelson-enclose",
+        "z": "keelson-example-flow",
+        "name": "Wrap in Envelope",
+        "x": 570,
+        "y": 400,
+        "wires": [
+            [
+                "zenoh-put-heading"
+            ]
+        ]
+    },
+    {
+        "id": "zenoh-put-heading",
+        "type": "zenoh-put",
+        "z": "keelson-example-flow",
+        "name": "Publish Heading",
+        "config": "zenoh-config",
+        "keyexpr": "",
+        "x": 770,
+        "y": 400,
+        "wires": []
+    }
+]
