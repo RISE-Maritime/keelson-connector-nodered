@@ -109,36 +109,9 @@ An example flow is included in `flows/example_keelson_flow.json`. To import it:
 3. Select "Clipboard" or paste the JSON from the example file
 4. Deploy the flow
 
-## Keelson Topic Convention
+## Keelson Documentation
 
-Keelson topics follow this structure:
-
-```
-keelson/{version}/{realm}/{entity_id}/pubsub/{subject}/{source_id}
-```
-
-**Components:**
-
-| Part | Description | Example |
-|------|-------------|---------|
-| `version` | Protocol version | `v0` |
-| `realm` | Deployment realm | `my_realm` |
-| `entity_id` | Vessel or entity identifier | `my_vessel` |
-| `pubsub` | Category (always `pubsub` for data streams) | `pubsub` |
-| `subject` | Data type (180+ available) | `location_fix`, `heading_true_north_deg` |
-| `source_id` | Sensor/source identifier | `gps`, `compass` |
-
-**Example topics:**
-
-- `keelson/v0/realm/vessel_1/pubsub/location_fix/gps`
-- `keelson/v0/realm/vessel_1/pubsub/heading_true_north_deg/compass`
-- `keelson/v0/realm/station/pubsub/raw_image/camera/rgb/0`
-
-**Wildcard subscriptions:**
-
-- `keelson/v0/**` - All Keelson messages
-- `keelson/v0/realm/vessel_1/**` - All messages from vessel_1
-- `keelson/v0/+/+/pubsub/location_fix/+` - All location fixes
+For detailed information about Keelson, including topic conventions, well-known subjects, and protocol specification, see the **[Keelson Documentation](https://rise-maritime.github.io/keelson/)**.
 
 ## Configuration
 
@@ -241,9 +214,10 @@ If Keelson nodes don't appear in the Node-RED palette:
 
 ## References
 
-- [nodered-contrib-zenoh](https://www.npmjs.com/package/@freol35241/nodered-contrib-zenoh) - Zenoh nodes for Node-RED
+- [Keelson Documentation](https://rise-maritime.github.io/keelson/) - Protocol specification, topic conventions, and usage guides
+- [Keelson GitHub](https://github.com/RISE-Maritime/keelson) - Source code and issue tracker
 - [@rise-maritime/keelson-js](https://www.npmjs.com/package/@rise-maritime/keelson-js) - Keelson JavaScript SDK
-- [Keelson Protocol](https://github.com/RISE-Maritime/keelson) - Maritime data protocol
+- [nodered-contrib-zenoh](https://www.npmjs.com/package/@freol35241/nodered-contrib-zenoh) - Zenoh nodes for Node-RED
 - [Zenoh](https://zenoh.io/) - Zero Overhead Network Protocol
 - [Zenoh Remote API Plugin](https://github.com/ZettaScaleLabs/zenoh-ts) - WebSocket interface for Zenoh
 - [Node-RED Documentation](https://nodered.org/docs/)
